@@ -1,5 +1,5 @@
-// Draws the profile images. One thread runs from the top edge to the label at the bottom,
-// and on its way it becomes the weekly contribution graph.
+// Draws the four banners of the profile. One thread leaves each banner where it enters the next,
+// and in the last one it becomes the weekly contribution graph.
 // Usage: GITHUB_TOKEN=... node scripts/build.js   (or CONTRIBUTIONS=file.json to skip the API)
 const fs = require('fs');
 const path = require('path');
@@ -22,14 +22,13 @@ const K = {
 
 const TEXT = {
   en: {
+    name: 'English',
     locale: 'en-US',
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     role: 'Full-stack developer, Jakarta',
-    about: 'I build in-house software for a testing lab, from attendance and purchasing to lab reports. I also make SYK OS for Windows and Send to Others, which moves files between phones and laptops.',
     now: ['Now', 'Software for', 'a testing lab'],
     school: ['School', 'Politeknik Negeri', 'Jakarta'],
     code: 'of the code in my 38 repositories, Dec 2026',
-    projects: 'One thread, from the first project to today',
     cards: [
       ['Door Lock', 'Nov 2023', 'A smart lock you can open from a web panel.', 'Arduino C++, Flask'],
       ['First LIMS', 'Jul 2025', 'My first system for running a testing lab.', 'Next.js, Prisma'],
@@ -45,14 +44,13 @@ const TEXT = {
     write: 'Write to me',
   },
   id: {
+    name: 'Indonesia',
     locale: 'id-ID',
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
     role: 'Full-stack developer, Jakarta',
-    about: 'Saya membuat aplikasi internal untuk lab uji, dari absensi dan pengadaan sampai laporan lab. Saya juga membuat SYK OS untuk Windows dan Send to Others, pemindah file antara HP dan laptop.',
     now: ['Sekarang', 'Aplikasi untuk', 'laboratorium uji'],
     school: ['Kuliah', 'Politeknik Negeri', 'Jakarta'],
     code: 'dari kode di 38 repositori saya, Des 2026',
-    projects: 'Satu benang, dari proyek pertama sampai hari ini',
     cards: [
       ['Door Lock', 'Nov 2023', 'Kunci pintu pintar yang bisa dibuka dari panel web.', 'Arduino C++, Flask'],
       ['LIMS pertama', 'Jul 2025', 'Sistem pertama saya untuk menjalankan lab uji.', 'Next.js, Prisma'],
@@ -196,16 +194,18 @@ const headline = (t, data) => t.graph(data.total.toLocaleString(t.locale), Math.
 
 // ---- shared frame
 
-// Layers go back to front; the thread changes colour where it crosses the pink chart and the white label.
-function frame({ w, h, shown, cut, foot, label, points, behind, front }) {
+// Layers go back to front. The optional chart paints [0, chart] pink and the thread dark there;
+// the optional label is the paper tag the thread ends in.
+function frame({ w, h, shown, chart: foot = 0, label, points, behind = '', front }) {
   const thread = route(points);
-  const tag = `M${label.x + 6} ${label.y}H${label.r - 44}L${label.r} ${label.y + 40}V${label.b - 40}L${label.r - 44} ${label.b}H${label.x + 6}Q${label.x} ${label.b} ${label.x} ${label.b - 6}V${label.y + 6}Q${label.x} ${label.y} ${label.x + 6} ${label.y}z`;
-  const run = (colour, clip) => `<g clip-path="url(#${clip})">${line(thread, colour, 3.6, 'class="thread" pathLength="1"')}</g>`;
+  const tag = label && `M${label.x + 6} ${label.y}H${label.r - 44}L${label.r} ${label.y + 40}V${label.b - 40}L${label.r - 44} ${label.b}H${label.x + 6}Q${label.x} ${label.b} ${label.x} ${label.b - 6}V${label.y + 6}Q${label.x} ${label.y} ${label.x + 6} ${label.y}z`;
+  const strand = colour => line(thread, colour, 3.6, 'class="thread" pathLength="1"');
+  const run = (colour, clip) => `<g clip-path="url(#${clip})">${strand(colour)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${shown}" height="${Math.round(h * shown / w)}" font-family="Onest, 'Segoe UI', Arial, sans-serif">
 <title>dan syake</title>
 <style>
-@font-face{font-family:Onest;font-weight:400 700;src:url(data:font/woff2;base64,${FONT}) format("woff2")}
-.thread{stroke-dasharray:1;animation:draw 4.6s cubic-bezier(.45,0,.25,1)}
+${FACE}
+.thread{stroke-dasharray:1;animation:draw 3s cubic-bezier(.45,0,.25,1)}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.thread{animation:none}}
 </style>
@@ -213,146 +213,176 @@ function frame({ w, h, shown, cut, foot, label, points, behind, front }) {
 <linearGradient id="ground" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="${h}"><stop stop-color="${K.top}"/><stop offset="1" stop-color="${K.bottom}"/></linearGradient>
 <filter id="shadow" x="-20%" y="-60%" width="140%" height="260%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-opacity=".14"/><feDropShadow dx="0" dy="12" stdDeviation="11" flood-opacity=".22"/></filter>
 <clipPath id="card"><rect width="${w}" height="${h}" rx="10"/></clipPath>
-<clipPath id="on-ground"><path d="M0 0H${w}V${cut}H0zM0 ${foot}H${w}V${h}H0z"/></clipPath>
-<clipPath id="on-chart"><path d="M0 ${cut}H${w}V${foot}H0z"/></clipPath>
-<clipPath id="on-label"><path d="${tag}"/></clipPath>
+${foot ? `<clipPath id="on-ground"><path d="M0 ${foot}H${w}V${h}H0z"/></clipPath><clipPath id="on-chart"><path d="M0 0H${w}V${foot}H0z"/></clipPath>` : ''}
+${tag ? `<clipPath id="on-label"><path d="${tag}"/></clipPath>` : ''}
 </defs>
 <g clip-path="url(#card)">
-${rect(0, 0, w, h, 'url(#ground)')}${rect(0, cut, w, foot - cut, K.chart)}
+${rect(0, 0, w, h, 'url(#ground)')}${foot ? rect(0, 0, w, foot, K.chart) : ''}
 ${behind}
-<path d="${tag}" fill="${K.paper}" ${SHADOW}/>${circle(label.hole.x, label.hole.y, 12, K.pink)}${circle(label.hole.x, label.hole.y, 6, K.ink)}
-<g transform="translate(2 5)" opacity=".17">${line(thread, '#000000', 3.6, 'class="thread" pathLength="1"')}</g>
-${run(K.thread, 'on-ground')}${run(K.ink, 'on-chart')}${run(K.onLabel, 'on-label')}
+${tag ? `<path d="${tag}" fill="${K.paper}" ${SHADOW}/>${circle(label.hole.x, label.hole.y, 12, K.pink)}${circle(label.hole.x, label.hole.y, 6, K.ink)}` : ''}
+<g transform="translate(2 5)" opacity=".17">${strand('#000000')}</g>
+${foot ? run(K.thread, 'on-ground') + run(K.ink, 'on-chart') : strand(K.thread)}${tag ? run(K.onLabel, 'on-label') : ''}
 ${front.join('\n')}
 </g>
 </svg>
 `;
 }
 
+const FACE = `@font-face{font-family:Onest;font-weight:400 700;src:url(data:font/woff2;base64,${FONT}) format("woff2")}`;
 const peg = (x, y) => rect(x - 8, y - 14, 16, 40, K.thread, 4) + rect(x - 8, y + 2, 16, 3, K.ink);
-const pill = (c, y, w, s, size) => rect(c - w / 2, y, w, 44, K.chart, 22, SHADOW) + text(c, y + 28, s, size, K.ink, { w: 600, a: 'middle' });
 const percent = (t, v) => v.toLocaleString(t.locale) + '%';
-const FILL = [[K.paper, K.ink], [K.pink, K.ink], [K.ink, K.paper], [K.paper, K.ink], [K.pink, K.ink]];
+const FILL = [K.paper, K.pink, K.ink, K.paper, K.pink];
+
+// Language bar with its legend: `w` wide, the legend and the caption sit below it.
+function languages(t, x, y, w, h) {
+  let left = x;
+  const bar = LANGS.map(([, v], i) => { const part = v / 100 * w; left += part; return rect(left - part, y, part, h, FILL[i]); }).join('');
+  const legend = LANGS.slice(1, 4).map(([name, v], i) => {
+    const l = x + [0, 96, 186][i];
+    return rect(l, y + h + 14, 12, 12, FILL[i + 1], 3, `stroke="${K.on}" stroke-width="1.5"`) + text(l + 19, y + h + 25, `${name} ${percent(t, v)}`, 14.5, K.on, { w: 600 });
+  }).join('');
+  return rect(x, y, w, h, K.paper, 0, SHADOW) + bar + text(x + 16, y + h / 2 + 6.5, `TypeScript ${percent(t, LANGS[0][1])}`, 18, K.ink, { w: 700, ls: -0.3 })
+    + legend + text(x, y + h + 51, t.code, 14.5, K.onSoft, { w: 500 });
+}
 
 // ---- desktop
 
-function desktop(t, data) {
-  const W = 846, END = 2438, CX = [151, 423, 695], ROW1 = 632, ROW2 = 1476, CUT = 1788, FOOT = 2212;
-  const hero = { x: 590, y: 136, r: 796, b: 372 }, sheet = { x: 88, y: 990, r: 758, b: 1372 };
-  const label = { x: 46, y: 2254, r: 766, b: 2390, hole: { x: 736, y: 2322 } }, hy = label.hole.y;
-  const graph = chart(t, data, { x0: 44, x1: 812, top: 1930, base: 2156, every: 1 });
-  const loop = wind(hero);
+const desktop = {
+  hero(t) {
+    const W = 846, H = 424, sheet = { x: 590, y: 84, r: 796, b: 320 }, loop = wind(sheet);
+    const fact = (y, [k, ...v]) => text(612, y, k, 14.5, K.sub, { w: 500 }) + lines(612, y + 23, 22, v, 19, K.ink, { w: 700, ls: -0.4 });
+    return frame({
+      w: W, h: H, shown: W,
+      points: [[W + 20, 46], [693, 46], ...loop.slice(0, 6), [loop[6][0], 392], [18, 392], [18, H + 20]],
+      behind: tilted(sheet, 7, K.grey) + tilted(sheet, -6, K.pink),
+      front: [
+        text(28, 150, 'dan syake', 104, K.on, { w: 700, ls: -5 }) + text(34, 206, t.role, 21, K.thread, { w: 600, ls: -0.3 }),
+        languages(t, 34, 258, 486, 52),
+        rect(sheet.x, sheet.y, 206, 236, K.paper, 5, SHADOW) + fact(122, t.now) + rect(612, 184, 162, 1.5, K.rule) + fact(211, t.school)
+          + line('M700 298c10-20 18-22 16-8s-4 16 6 4 12-14 12-2 8 8 14-2 8-6 12 0 8 4 14 0', K.ink, 2.6),
+      ],
+    });
+  },
 
-  const points = [
-    [W + 20, 98], [693, 98], ...loop.slice(0, 6), [loop[6][0], 540], [18, 540],
-    [18, ROW1], [40, ROW1], ...sag(ROW1, 40, CX, 806), [828, ROW1], [828, 950], [423, 950],
-    ...wind(sheet), [423, 1412], [18, 1412],
-    [18, ROW2], [40, ROW2], ...sag(ROW2, 40, CX, 806), [828, ROW2], [828, 1764], [18, 1764],
-    [18, graph.start], [44, graph.start], ...graph.path, [830, graph.end], [830, hy - 60],
-    { s: `C830 ${hy - 10} 800 ${hy - 4} 736 ${hy}`, x: 736, y: hy }, { s: `C770 ${hy + 34} 812 ${hy + 26} 806 ${hy + 84}`, x: 806, y: hy + 84 },
-  ];
+  projects(t) {
+    const W = 846, H = 664, CX = [151, 423, 695], ROWS = [50, 372];
+    const card = ([name, date, what, tech], i) => {
+      const c = CX[i % 3], y = ROWS[Math.floor(i / 3)], l = c - 119, top = y + 10;
+      return `<g transform="rotate(${TILT[i]} ${c} ${y})">` + rect(l, top, 238, 250, K.paper, 5, SHADOW) + rect(l + 12, top + 12, 214, 108, K.tint, 3)
+        + `<g transform="translate(${c} ${top + 67})">${ART[i]}</g>` + text(l + 14, top + 150, name, 20, K.ink, { w: 700, ls: -0.7 }) + text(l + 224, top + 149, date, 14, K.sub, { a: 'end', w: 500 })
+        + lines(l + 14, top + 175, 20, wrap(what, 27, 2), 15.5, K.ink) + text(l + 14, top + 228, tech, 14.5, K.sub, { w: 600 }) + '</g>' + peg(c, y);
+    };
+    return frame({
+      w: W, h: H, shown: W,
+      points: [[18, -20], [18, ROWS[0]], [40, ROWS[0]], ...sag(ROWS[0], 40, CX, 806), [828, ROWS[0]], [828, 336], [18, 336],
+        [18, ROWS[1]], [40, ROWS[1]], ...sag(ROWS[1], 40, CX, 806), [828, ROWS[1]], [828, H + 20]],
+      front: t.cards.map(card),
+    });
+  },
 
-  const fact = (y, [k, ...v]) => text(612, y, k, 14.5, K.sub, { w: 500 }) + lines(612, y + 23, 22, v, 19, K.ink, { w: 700, ls: -0.4 });
-  let x = 32;
-  const strip = LANGS.map(([name, v], i) => {
-    const w = v * 7.82, left = x, [fill, ink] = FILL[i];
-    x += w;
-    return rect(left, 448, w, 60, fill)
-      + (i === 0 ? text(left + 22, 484, `${name} ${percent(t, v)}`, 20, ink, { w: 700, ls: -0.4 }) + text(left + w - 20, 484, t.code, 15.5, K.sub, { a: 'end', w: 500 }) : '')
-      + (i === 1 || i === 2 ? text(left + w / 2, 474, name, 15, ink, { w: 700, a: 'middle' }) + text(left + w / 2, 493, percent(t, v), 14, ink, { a: 'middle', w: 500 }) : '');
-  }).join('');
+  portal(t) {
+    const W = 846, H = 520, s = { x: 88, y: 72, r: 758, b: 454 };
+    const app = (name, i) => {
+      const l = s.x + 34 + i % 3 * 206, y = s.y + 122 + Math.floor(i / 3) * 82;
+      return rect(l, y, 190, 2, K.ink) + text(l, y + 30, name, 19, K.ink, { w: 700, ls: -0.4 }) + text(l, y + 52, t.apps[i], 14.8, K.sub, { w: 500 });
+    };
+    return frame({
+      w: W, h: H, shown: W,
+      points: [[828, -20], [828, 32], [423, 32], ...wind(s), [423, 494], [18, 494], [18, H + 20]],
+      behind: tilted(s, 2.2, K.grey) + tilted(s, -1.8, K.pink),
+      front: [rect(s.x, s.y, 670, 382, K.paper, 5, SHADOW) + text(s.x + 34, s.y + 60, 'Portal SSO (MyM****)', 42, K.ink, { w: 700, ls: -1.8 })
+        + text(s.x + 34, s.y + 92, t.portal.join(' '), 16, K.ink, { w: 500 }) + text(s.r - 34, s.y + 92, 'Next.js, Prisma, MySQL', 15, K.sub, { a: 'end', w: 600 }) + APPS.map(app).join('')],
+    });
+  },
 
-  const card = ([name, date, what, tech], i) => {
-    const c = CX[i % 3], y = i < 3 ? ROW1 : ROW2, l = c - 119, top = y + 10;
-    return `<g transform="rotate(${TILT[i]} ${c} ${y})">` + rect(l, top, 238, 250, K.paper, 5, SHADOW) + rect(l + 12, top + 12, 214, 108, K.tint, 3)
-      + `<g transform="translate(${c} ${top + 67})">${ART[i]}</g>` + text(l + 14, top + 150, name, 20, K.ink, { w: 700, ls: -0.7 }) + text(l + 224, top + 149, date, 14, K.sub, { a: 'end', w: 500 })
-      + lines(l + 14, top + 175, 20, wrap(what, 27, 2), 15.5, K.ink) + text(l + 14, top + 228, tech, 14.5, K.sub, { w: 600 }) + '</g>' + peg(c, y);
-  };
-
-  const app = (name, i) => {
-    const l = sheet.x + 34 + i % 3 * 206, y = sheet.y + 122 + Math.floor(i / 3) * 82;
-    return rect(l, y, 190, 2, K.ink) + text(l, y + 30, name, 19, K.ink, { w: 700, ls: -0.4 }) + text(l, y + 52, t.apps[i], 14.8, K.sub, { w: 500 });
-  };
-
-  return frame({
-    w: W, h: END, shown: W, cut: CUT, foot: FOOT, label, points,
-    behind: tilted(hero, 7, K.grey) + tilted(hero, -6, K.pink) + tilted(sheet, 2.2, K.grey) + tilted(sheet, -1.8, K.pink),
-    front: [
-      pill(423, 19, 310, t.role, 17),
-      text(28, 198, 'dan syake', 104, K.on, { w: 700, ls: -5 }) + lines(32, 248, 27, wrap(t.about, 53, 4), 17.5, K.onSoft, { w: 500 }),
-      rect(hero.x, hero.y, 206, 236, K.paper, 5, SHADOW) + fact(174, t.now) + rect(612, 236, 162, 1.5, K.rule) + fact(263, t.school)
-        + line('M700 350c10-20 18-22 16-8s-4 16 6 4 12-14 12-2 8 8 14-2 8-6 12 0 8 4 14 0', K.ink, 2.6),
-      rect(32, 448, 782, 60, K.paper, 0, SHADOW) + strip + text(814, 436, `JavaScript ${percent(t, 3.4)}`, 14.5, K.on, { w: 600, a: 'end' }),
-      text(44, 592, t.projects, 29, K.on, { w: 700, ls: -0.9 }),
-      ...t.cards.map(card),
-      rect(sheet.x, sheet.y, sheet.r - sheet.x, sheet.b - sheet.y, K.paper, 5, SHADOW) + text(sheet.x + 34, sheet.y + 60, 'Portal SSO (MyM****)', 42, K.ink, { w: 700, ls: -1.8 })
-        + text(sheet.x + 34, sheet.y + 92, t.portal.join(' '), 16, K.ink, { w: 500 }) + text(sheet.r - 34, sheet.y + 92, 'Next.js, Prisma, MySQL', 15, K.sub, { a: 'end', w: 600 }) + APPS.map(app).join(''),
-      lines(44, 1850, 36, headline(t, data), 30, K.ink, { w: 700, ls: -1 }) + graph.svg,
-      text(78, 2298, t.write, 17, K.sub, { w: 500 }) + text(698, 2298, SYKOS, 15.5, K.ink, { a: 'end', w: 600 }) + text(78, 2346, MAIL, 37, K.ink, { w: 700, ls: -1.3 }),
-    ],
-  });
-}
+  activity(t, data) {
+    const W = 846, H = 650, FOOT = 424, label = { x: 46, y: 466, r: 766, b: 602, hole: { x: 736, y: 534 } }, hy = label.hole.y;
+    const graph = chart(t, data, { x0: 44, x1: 812, top: 142, base: 368, every: 1 });
+    return frame({
+      w: W, h: H, shown: W, chart: FOOT, label,
+      points: [[18, -20], [18, graph.start], [44, graph.start], ...graph.path, [830, graph.end], [830, hy - 60],
+        { s: `C830 ${hy - 10} 800 ${hy - 4} 736 ${hy}`, x: 736, y: hy }, { s: `C770 ${hy + 34} 812 ${hy + 26} 806 ${hy + 84}`, x: 806, y: hy + 84 }],
+      front: [
+        lines(44, 62, 36, headline(t, data), 30, K.ink, { w: 700, ls: -1 }) + graph.svg,
+        text(78, 510, t.write, 17, K.sub, { w: 500 }) + text(698, 510, SYKOS, 15.5, K.ink, { a: 'end', w: 600 }) + text(78, 558, MAIL, 37, K.ink, { w: 700, ls: -1.3 }),
+      ],
+    });
+  },
+};
 
 // ---- phone
 
-function phone(t, data) {
-  const W = 400, END = 2764, CX = [110, 290], ROWS = [700, 1018, 1336], CUT = 2222, FOOT = 2562;
-  const hero = { x: 44, y: 346, r: 356, b: 442 }, sheet = { x: 32, y: 1658, r: 368, b: 2160 };
-  const label = { x: 18, y: 2594, r: 364, b: 2718, hole: { x: 340, y: 2656 } }, hy = label.hole.y;
-  const graph = chart(t, data, { x0: 32, x1: 366, top: 2364, base: 2514, every: 2 });
-  const row = (y, i) => [[18, y], [30, y], ...sag(y, 30, CX, 372), [385, y], [385, y + 284], ...(i < 2 ? [[18, y + 284]] : [[200, y + 284]])];
+const phone = {
+  hero(t) {
+    const W = 400, H = 442, s = { x: 44, y: 176, r: 356, b: 272 };
+    const fact = (l, [k, ...v]) => text(l, s.y + 26, k, 14, K.sub, { w: 500 }) + lines(l, s.y + 49, 20, v, 16, K.ink, { w: 700, ls: -0.3 });
+    return frame({
+      w: W, h: H, shown: 480,
+      points: [[W + 20, 22], [18, 22], [18, 138], [200, 138], ...wind(s, 14, 12).slice(0, 6), [18, H + 20]],
+      behind: tilted(s, 4, K.grey) + tilted(s, -3.4, K.pink),
+      front: [
+        text(30, 88, 'dan syake', 66, K.on, { w: 700, ls: -3.2 }) + text(34, 122, t.role, 16.5, K.thread, { w: 600 }),
+        rect(s.x, s.y, 312, 96, K.paper, 5, SHADOW) + fact(62, t.now) + fact(206, t.school),
+        languages(t, 34, 316, 334, 48),
+      ],
+    });
+  },
 
-  const points = [
-    [W + 20, 84], [18, 84], [18, 306], [200, 306], ...wind(hero, 14, 12).slice(0, 6),
-    ...ROWS.flatMap(row), ...wind(sheet, 10, 7), [200, 2196], [15, 2196],
-    [15, graph.start], [32, graph.start], ...graph.path, [385, graph.end], [385, hy - 50],
-    { s: `C385 ${hy - 10} 368 ${hy - 4} 340 ${hy}`, x: 340, y: hy }, { s: `C356 ${hy + 30} 388 ${hy + 26} 382 ${hy + 76}`, x: 382, y: hy + 76 },
-  ];
+  projects(t) {
+    const W = 400, H = 966, CX = [110, 290], ROWS = [50, 368, 686];
+    const card = ([name, date, what, tech], i) => {
+      const c = CX[i % 2], y = ROWS[Math.floor(i / 2)], l = c - 81, top = y + 10;
+      return `<g transform="rotate(${TILT[i]} ${c} ${y})">` + rect(l, top, 162, 242, K.paper, 5, SHADOW) + rect(l + 10, top + 10, 142, 90, K.tint, 3)
+        + `<g transform="translate(${c} ${top + 56}) scale(.76)">${ART[i]}</g>` + text(l + 12, top + 126, name, 18, K.ink, { w: 700, ls: -0.5 }) + text(l + 12, top + 145, date, 13.5, K.sub, { w: 500 })
+        + lines(l + 12, top + 168, 18, wrap(what, 19, 3), 14.5, K.ink) + text(l + 12, top + 228, tech, 13.5, K.sub, { w: 600 }) + '</g>' + peg(c, y);
+    };
+    const row = (y, i) => [[18, y], [30, y], ...sag(y, 30, CX, 372), [385, y], ...(i < 2 ? [[385, y + 284], [18, y + 284]] : [[385, H + 20]])];
+    return frame({ w: W, h: H, shown: 480, points: [[18, -20], ...ROWS.flatMap(row)], front: t.cards.map(card) });
+  },
 
-  const fact = (l, [k, ...v]) => text(l, 372, k, 14, K.sub, { w: 500 }) + lines(l, 395, 20, v, 16, K.ink, { w: 700, ls: -0.3 });
-  let x = 32;
-  const strip = LANGS.map(([, v], i) => { const w = v * 3.36, left = x; x += w; return rect(left, 484, w, 48, FILL[i][0]); }).join('');
-  const legend = LANGS.slice(1, 4).map(([name, v], i) => {
-    const l = [32, 128, 218][i];
-    return rect(l, 546, 12, 12, FILL[i + 1][0], 3, `stroke="${K.on}" stroke-width="1.5"`) + text(l + 19, 557, `${name} ${percent(t, v)}`, 14.5, K.on, { w: 600 });
-  }).join('');
+  portal(t) {
+    const W = 400, H = 624, s = { x: 32, y: 62, r: 368, b: 564 };
+    const app = (name, i) => {
+      const y = s.y + 136 + i * 40;
+      return rect(s.x + 16, y, 304, 1.5, K.ink) + text(s.x + 16, y + 26, name, 16, K.ink, { w: 700, ls: -0.3 }) + text(s.r - 16, y + 26, t.apps[i], 14, K.sub, { w: 500, a: 'end' });
+    };
+    return frame({
+      w: W, h: H, shown: 480,
+      points: [[385, -20], [385, 24], [200, 24], ...wind(s, 10, 7), [200, 600], [18, 600], [18, H + 20]],
+      behind: tilted(s, 1.6, K.grey) + tilted(s, -1.3, K.pink),
+      front: [rect(s.x, s.y, 336, 502, K.paper, 5, SHADOW) + text(s.x + 16, s.y + 44, 'Portal SSO (MyM****)', 28, K.ink, { w: 700, ls: -1.1 })
+        + lines(s.x + 16, s.y + 72, 21, t.portal, 15, K.ink, { w: 500 }) + text(s.x + 16, s.y + 116, 'Next.js, Prisma, MySQL', 14, K.sub, { w: 600 }) + APPS.map(app).join('')],
+    });
+  },
 
-  const card = ([name, date, what, tech], i) => {
-    const c = CX[i % 2], y = ROWS[Math.floor(i / 2)], l = c - 81, top = y + 10;
-    return `<g transform="rotate(${TILT[i]} ${c} ${y})">` + rect(l, top, 162, 242, K.paper, 5, SHADOW) + rect(l + 10, top + 10, 142, 90, K.tint, 3)
-      + `<g transform="translate(${c} ${top + 56}) scale(.76)">${ART[i]}</g>` + text(l + 12, top + 126, name, 18, K.ink, { w: 700, ls: -0.5 }) + text(l + 12, top + 145, date, 13.5, K.sub, { w: 500 })
-      + lines(l + 12, top + 168, 18, wrap(what, 19, 3), 14.5, K.ink) + text(l + 12, top + 228, tech, 13.5, K.sub, { w: 600 }) + '</g>' + peg(c, y);
-  };
+  activity(t, data) {
+    const W = 400, H = 542, FOOT = 340, label = { x: 18, y: 372, r: 364, b: 496, hole: { x: 340, y: 434 } }, hy = label.hole.y;
+    const graph = chart(t, data, { x0: 34, x1: 366, top: 142, base: 292, every: 2 });
+    return frame({
+      w: W, h: H, shown: 480, chart: FOOT, label,
+      points: [[18, -20], [18, graph.start], [34, graph.start], ...graph.path, [385, graph.end], [385, hy - 50],
+        { s: `C385 ${hy - 10} 368 ${hy - 4} 340 ${hy}`, x: 340, y: hy }, { s: `C356 ${hy + 30} 388 ${hy + 26} 382 ${hy + 76}`, x: 382, y: hy + 76 }],
+      front: [
+        lines(34, 42, 28, wrap(headline(t, data).join(' '), 28, 3), 22.5, K.ink, { w: 700, ls: -0.6 }) + graph.svg,
+        text(34, 402, t.write, 15, K.sub, { w: 500 }) + text(34, 435, MAIL, 20.5, K.ink, { w: 700, ls: -0.5 }) + text(34, 468, SYKOS, 14.5, K.ink, { w: 600 }),
+      ],
+    });
+  },
+};
 
-  const app = (name, i) => {
-    const y = sheet.y + 136 + i * 40;
-    return rect(sheet.x + 16, y, 304, 1.5, K.ink) + text(sheet.x + 16, y + 26, name, 16, K.ink, { w: 700, ls: -0.3 }) + text(sheet.r - 16, y + 26, t.apps[i], 14, K.sub, { w: 500, a: 'end' });
-  };
-
-  return frame({
-    w: W, h: END, shown: 480, cut: CUT, foot: FOOT, label, points,
-    behind: tilted(hero, 4, K.grey) + tilted(hero, -3.4, K.pink) + tilted(sheet, 1.6, K.grey) + tilted(sheet, -1.3, K.pink),
-    front: [
-      pill(200, 16, 272, t.role, 15.5),
-      text(30, 152, 'dan syake', 66, K.on, { w: 700, ls: -3.2 }) + lines(32, 186, 23, wrap(t.about, 42, 5), 15.8, K.onSoft, { w: 500 }),
-      rect(hero.x, hero.y, 312, 96, K.paper, 5, SHADOW) + fact(62, t.now) + fact(206, t.school),
-      rect(32, 484, 336, 48, K.paper, 0, SHADOW) + strip + text(48, 515, `TypeScript ${percent(t, 80.1)}`, 18, K.ink, { w: 700, ls: -0.3 }) + legend + text(32, 583, t.code, 14.5, K.onSoft, { w: 500 }),
-      lines(32, 630, 29, wrap(t.projects, 27, 2), 24, K.on, { w: 700, ls: -0.7 }),
-      ...t.cards.map(card),
-      rect(sheet.x, sheet.y, 336, sheet.b - sheet.y, K.paper, 5, SHADOW) + text(sheet.x + 16, sheet.y + 44, 'Portal SSO (MyM****)', 28, K.ink, { w: 700, ls: -1.1 })
-        + lines(sheet.x + 16, sheet.y + 72, 21, t.portal, 15, K.ink, { w: 500 }) + text(sheet.x + 16, sheet.y + 116, 'Next.js, Prisma, MySQL', 14, K.sub, { w: 600 }) + APPS.map(app).join(''),
-      lines(32, 2262, 28, wrap(headline(t, data).join(' '), 28, 3), 22.5, K.ink, { w: 700, ls: -0.6 }) + graph.svg,
-      text(34, 2624, t.write, 15, K.sub, { w: 500 }) + text(34, 2657, MAIL, 20.5, K.ink, { w: 700, ls: -0.5 }) + text(34, 2690, SYKOS, 14.5, K.ink, { w: 600 }),
-    ],
-  });
-}
+const button = (name, on) => `<svg xmlns="http://www.w3.org/2000/svg" width="112" height="32" font-family="Onest, 'Segoe UI', Arial, sans-serif"><title>${name}</title><style>${FACE}</style>`
+  + rect(1, 1, 110, 30, on ? K.pink : K.top, 15, `stroke="${on ? K.pink : '#6b6b74'}"`) + text(56, 21, name, 14.5, on ? K.ink : K.on, { w: 600, a: 'middle' }) + '</svg>\n';
 
 async function main() {
   const data = summarise((await contributions()).data.user.contributionsCollection.contributionCalendar);
-  fs.mkdirSync(OUT, { recursive: true });
   for (const [lang, t] of Object.entries(TEXT)) {
-    fs.writeFileSync(path.join(OUT, `${lang}.svg`), desktop(t, data));
-    fs.writeFileSync(path.join(OUT, `${lang}-phone.svg`), phone(t, data));
+    fs.mkdirSync(path.join(OUT, lang), { recursive: true });
+    for (const name of Object.keys(desktop)) {
+      fs.writeFileSync(path.join(OUT, lang, `${name}.svg`), desktop[name](t, data));
+      fs.writeFileSync(path.join(OUT, lang, `${name}-phone.svg`), phone[name](t, data));
+    }
+    fs.writeFileSync(path.join(OUT, lang, 'button.svg'), button(t.name, false));
+    fs.writeFileSync(path.join(OUT, lang, 'button-on.svg'), button(t.name, true));
   }
   console.log(`${data.total} contributions, ${data.share}% in six weeks, peak ${data.peak}`);
 }
