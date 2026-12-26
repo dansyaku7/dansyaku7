@@ -2,7 +2,7 @@ name: Update contribution graph
 
 on:
   schedule:
-    - cron: '20 17 * * *' # 00:20 in Jakarta
+    - cron: '7 * * * *' # every hour
   workflow_dispatch:
   push:
     paths: ['scripts/**', '.github/workflows/update.yml']

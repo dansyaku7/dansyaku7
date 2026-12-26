@@ -38,7 +38,7 @@ At work I build one portal with nine web apps behind a single sign-in. Staff use
 
 ### Activity
 
-Most of my repositories are private, so the graph counts private work too. It redraws itself every night.
+Most of my repositories are private, so the graph counts private work too. It redraws itself every hour.
 
 <p align="center">
   <picture>

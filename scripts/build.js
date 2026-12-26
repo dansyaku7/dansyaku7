@@ -157,7 +157,9 @@ function summarise(calendar) {
 
 async function contributions() {
   if (process.env.CONTRIBUTIONS) return JSON.parse(fs.readFileSync(process.env.CONTRIBUTIONS));
-  const query = `{user(login:"${LOGIN}"){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}`;
+  // The API counts days in UTC; asking for Jakarta's date keeps the total equal to the one on the profile after midnight.
+  const day = ago => new Date(Date.now() + 7 * 36e5 - ago * 864e5).toISOString().slice(0, 10);
+  const query = `{user(login:"${LOGIN}"){contributionsCollection(from:"${day(364)}T00:00:00Z",to:"${day(0)}T23:59:59Z"){contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}`;
   const res = await fetch('https://api.github.com/graphql', {
     method: 'POST',
     headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, 'user-agent': 'profile-readme' },

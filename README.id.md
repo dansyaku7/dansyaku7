@@ -38,7 +38,7 @@ Di kantor saya membuat satu portal berisi sembilan aplikasi web dengan satu logi
 
 ### Aktivitas
 
-Sebagian besar repositori saya privat, jadi grafik ini ikut menghitung pekerjaan privat. Gambarnya diperbarui sendiri tiap malam.
+Sebagian besar repositori saya privat, jadi grafik ini ikut menghitung pekerjaan privat. Gambarnya diperbarui sendiri tiap jam.
 
 <p align="center">
   <picture>
