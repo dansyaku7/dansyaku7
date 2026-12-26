@@ -114,7 +114,7 @@ function spline(pts) {
 // Each word is set twice, once under the thread and once above it, with the letters of the other layer hidden.
 // `above(letter, index)` picks the letters that cover the thread.
 function weave(d, w, words) {
-  const layer = top => words.map(([x, y, s, size, above]) => `<text x="${x}" y="${y}" ${attrs(size, K.pink, { w: 800, ls: -size * 0.055 })}>`
+  const layer = top => words.map(([x, y, s, size, above, tight = 0.055]) => `<text x="${x}" y="${y}" ${attrs(size, K.pink, { w: 800, ls: -size * tight })}>`
     + [...s].map((c, i) => above(c, i) === top ? esc(c) : `<tspan fill="none">${esc(c)}</tspan>`).join('') + '</text>').join('');
   return layer(false) + `<g transform="translate(2 6)" opacity=".3">${strand(d, '#000000', w)}</g>` + strand(d, K.white, w) + layer(true);
 }
@@ -182,9 +182,10 @@ function chart(t, { weeks, peak }, { w, x0, x1, top, base, drop, every }) {
   return { d: `${d}H${w + 20}`, months };
 }
 
-// Advance widths of Onest at weight 800, in hundredths of the font size.
+// Advance widths of Onest at weight 800, in hundredths of the font size. Digits stay looser than the name: 7 runs into 9 otherwise.
+const DIGIT_TIGHT = 0.02;
 const ADVANCE = { 0: 65.9, 1: 39.9, 2: 55.9, 3: 61.7, 4: 63.8, 5: 61.4, 6: 62.4, 7: 51.4, 8: 62.6, 9: 62.2, ',': 31.5, '.': 29 };
-const fit = (s, width, max) => Math.min(max, width / [...s].reduce((sum, c) => sum + ADVANCE[c] / 100 - 0.055, 0));
+const fit = (s, width, max) => Math.min(max, width / [...s].reduce((sum, c) => sum + ADVANCE[c] / 100 - DIGIT_TIGHT, 0));
 
 // ---- shared frame
 
@@ -266,7 +267,7 @@ const desktop = {
 
   activity(t, data) {
     const w = 846, total = data.total.toLocaleString(t.locale), graph = chart(t, data, { w, x0: 34, x1: 812, top: 56, base: 300, drop: 62, every: 1 });
-    return frame(w, 640, weave(graph.d, 7, [[34, 264, total, fit(total, 782, 306), c => c in { ',': 1, '.': 1 }]]) + graph.months
+    return frame(w, 640, weave(graph.d, 7, [[34, 264, total, fit(total, 782, 306), c => c in { ',': 1, '.': 1 }, DIGIT_TIGHT]]) + graph.months
       + lines(34, 420, 36, t.graph(data.share), 29, K.white, { w: 700, ls: -1 }) + rect(34, 488, 778, 2, K.pink)
       + text(34, 524, t.write, 17, K.soft) + text(812, 524, SYKOS, 15.5, K.label, { a: 'end', w: 600 }) + text(32, 592, MAIL, 57.5, K.white, { w: 800, ls: -2.6 }));
   },
@@ -301,7 +302,7 @@ const phone = {
   activity(t, data) {
     const w = 400, total = data.total.toLocaleString(t.locale), graph = chart(t, data, { w, x0: 18, x1: 384, top: 30, base: 150, drop: 48, every: 2 });
     const [first, second] = t.graph(data.share), words = [first, ...wrap(second, 37, 2)];
-    return frame(w, 424, weave(graph.d, 4.5, [[18, 128, total, fit(total, 368, 144), c => c in { ',': 1, '.': 1 }]]) + graph.months
+    return frame(w, 424, weave(graph.d, 4.5, [[18, 128, total, fit(total, 368, 144), c => c in { ',': 1, '.': 1 }, DIGIT_TIGHT]]) + graph.months
       + lines(20, 284 - 26 * (words.length - 1), 26, words, 19, K.white, { w: 700, ls: -0.5 }) + rect(20, 308, 360, 1.5, K.pink)
       + text(20, 338, t.write, 15, K.soft) + text(19, 371, MAIL, 26.5, K.white, { w: 800, ls: -1.2 }) + text(20, 402, SYKOS, 14.5, K.label, { w: 600 }), 480);
   },
