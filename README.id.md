@@ -6,7 +6,7 @@
 <p align="center">
   <picture>
     <source media="(max-width: 1011px)" srcset="assets/id/hero-phone.svg">
-    <img src="assets/id/hero.svg" alt="dan syake, full-stack developer di Jakarta. Sekarang: Software Engineer &amp; Lead IT. Kuliah: Politeknik Negeri Jakarta. Kode: TypeScript 80,1%, CSS 9,3%, C# 6,3%, JavaScript 3,4%.">
+    <img src="assets/id/hero.svg" alt="dan syake, Fullstack Developer. Sekarang: Software Engineer &amp; Lead IT. Kuliah: Politeknik Negeri Jakarta. Kode: TypeScript 80,1%, CSS 9,3%, C# 6,3%, JavaScript 3,4%.">
   </picture>
 </p>
 
