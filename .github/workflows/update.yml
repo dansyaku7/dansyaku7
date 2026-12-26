@@ -1,0 +1,32 @@
+name: Update contribution graph
+
+on:
+  schedule:
+    - cron: '20 17 * * *' # 00:20 in Jakarta
+  workflow_dispatch:
+  push:
+    paths: ['scripts/**', '.github/workflows/update.yml']
+
+permissions:
+  contents: write
+
+concurrency: update-graph
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/build.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit the images if they changed
+        run: |
+          git add assets
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update contribution graph'
+          git pull --rebase
+          git push
