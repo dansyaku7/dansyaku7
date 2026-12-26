@@ -21,7 +21,7 @@ Awalnya kunci pintu pada November 2023. Setelah itu sistem lab, sensor kebakaran
 <p align="center">
   <picture>
     <source media="(max-width: 1011px)" srcset="assets/id/projects-phone.svg">
-    <img src="assets/id/projects.svg" alt="Enam proyek tergantung di satu benang: Door Lock (Nov 2023), LIMS pertama (Jul 2025), Fire Detec (Agu 2025), Send to Others (Okt 2026), SYK OS (Nov 2026), TrackIt (Nov 2026).">
+    <img src="assets/id/projects.svg" alt="Enam proyek sebagai panel yang disambung satu kabel: Door Lock (Nov 2023), LIMS pertama (Jul 2025), Fire Detec (Agu 2025), Send to Others (Okt 2026), SYK OS (Nov 2026), TrackIt (Nov 2026).">
   </picture>
 </p>
 
@@ -32,7 +32,7 @@ Di kantor saya membuat satu portal berisi sembilan aplikasi web dengan satu logi
 <p align="center">
   <picture>
     <source media="(max-width: 1011px)" srcset="assets/id/portal-phone.svg">
-    <img src="assets/id/portal.svg" alt="Portal SSO dengan sembilan aplikasi web: Portal, HRIS, LIMS, LIMS Portal, Purchasing dan GA, aplikasi kuis, ERP, portal pelanggan, dan aplikasi proyek konsultan. Dibuat dengan Next.js, Prisma, dan MySQL.">
+    <img src="assets/id/portal.svg" alt="Satu login dengan sembilan kabel ke sembilan aplikasi web di Portal SSO: Portal, HRIS, LIMS, LIMS Portal, Purchasing dan GA, aplikasi kuis, ERP, portal pelanggan, dan aplikasi proyek konsultan. Dibuat dengan Next.js, Prisma, dan MySQL.">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Sebagian besar repositori saya privat, jadi grafik ini ikut menghitung pekerjaan
 <p align="center">
   <picture>
     <source media="(max-width: 1011px)" srcset="assets/id/activity-phone.svg">
-    <img src="assets/id/activity.svg" alt="Grafik garis kontribusi mingguan selama setahun terakhir, berujung di label kertas dengan alamat syakuronabdan49@gmail.com.">
+    <img src="assets/id/activity.svg" alt="Jumlah kontribusi setahun terakhir dengan grafik garis mingguan yang melintasinya, dan alamat syakuronabdan49@gmail.com.">
   </picture>
 </p>
 

@@ -21,7 +21,7 @@ It started with a door lock in November 2023. After that came lab systems, fire 
 <p align="center">
   <picture>
     <source media="(max-width: 1011px)" srcset="assets/en/projects-phone.svg">
-    <img src="assets/en/projects.svg" alt="Six projects hanging from one thread: Door Lock (Nov 2023), First LIMS (Jul 2025), Fire Detec (Aug 2025), Send to Others (Oct 2026), SYK OS (Nov 2026), TrackIt (Nov 2026).">
+    <img src="assets/en/projects.svg" alt="Six projects as front panels joined by one cable: Door Lock (Nov 2023), First LIMS (Jul 2025), Fire Detec (Aug 2025), Send to Others (Oct 2026), SYK OS (Nov 2026), TrackIt (Nov 2026).">
   </picture>
 </p>
 
@@ -32,7 +32,7 @@ At work I build one portal with nine web apps behind a single sign-in. Staff use
 <p align="center">
   <picture>
     <source media="(max-width: 1011px)" srcset="assets/en/portal-phone.svg">
-    <img src="assets/en/portal.svg" alt="Portal SSO with nine web apps: Portal, HRIS, LIMS, LIMS Portal, Purchasing and GA, a quiz app, an ERP, a customer portal, and a desk for consulting projects. Built with Next.js, Prisma, and MySQL.">
+    <img src="assets/en/portal.svg" alt="One sign-in with nine cables to nine web apps in Portal SSO: Portal, HRIS, LIMS, LIMS Portal, Purchasing and GA, a quiz app, an ERP, a customer portal, and a desk for consulting projects. Built with Next.js, Prisma, and MySQL.">
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ Most of my repositories are private, so the graph counts private work too. It re
 <p align="center">
   <picture>
     <source media="(max-width: 1011px)" srcset="assets/en/activity-phone.svg">
-    <img src="assets/en/activity.svg" alt="Line graph of weekly contributions over the last year, ending in a paper tag with the address syakuronabdan49@gmail.com.">
+    <img src="assets/en/activity.svg" alt="The number of contributions in the last year with a line graph of the weeks running across it, and the address syakuronabdan49@gmail.com.">
   </picture>
 </p>
 
