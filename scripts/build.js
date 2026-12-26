@@ -26,7 +26,7 @@ const TEXT = {
     locale: 'en-US',
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     role: 'Full-stack developer, Jakarta',
-    now: ['Now', 'Software for', 'a testing lab'],
+    now: ['Now', 'Software Engineer', '& Lead IT'],
     school: ['School', 'Politeknik Negeri', 'Jakarta'],
     code: 'of the code in my 38 repositories, Dec 2026',
     cards: [
@@ -48,7 +48,7 @@ const TEXT = {
     locale: 'id-ID',
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
     role: 'Full-stack developer, Jakarta',
-    now: ['Sekarang', 'Aplikasi untuk', 'laboratorium uji'],
+    now: ['Sekarang', 'Software Engineer', '& Lead IT'],
     school: ['Kuliah', 'Politeknik Negeri', 'Jakarta'],
     code: 'dari kode di 38 repositori saya, Des 2026',
     cards: [
@@ -322,7 +322,7 @@ const phone = {
       behind: tilted(s, 4, K.grey) + tilted(s, -3.4, K.pink),
       front: [
         text(30, 88, 'dan syake', 66, K.on, { w: 700, ls: -3.2 }) + text(34, 122, t.role, 16.5, K.thread, { w: 600 }),
-        rect(s.x, s.y, 312, 96, K.paper, 5, SHADOW) + fact(62, t.now) + fact(206, t.school),
+        rect(s.x, s.y, 312, 96, K.paper, 5, SHADOW) + fact(58, t.now) + fact(218, t.school),
         languages(t, 34, 316, 334, 48),
       ],
     });
